@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="hu" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Kalandok – Programozás 9–11 éveseknek</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f7ff;
+            color: #1e293b;
+        }
+        h1, h2, h3, .font-kid {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .font-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .python-gradient {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 60%, #1e40af 100%);
+        }
+        .yellow-glow {
+            box-shadow: 0 10px 25px -5px rgba(250, 204, 21, 0.45);
+        }
+        .card-bounce {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+        }
+        .card-bounce:hover {
+            transform: translateY(-6px);
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-yellow-300 selection:text-blue-950">
+
+    <!-- ===================================================================== -->
+    <!-- 1. BELÉPŐ / ADMIN VÁLASZTÓ MODAL                                      -->
+    <!-- ===================================================================== -->
+    <div id="welcome-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md transition-opacity duration-300">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-yellow-400 overflow-hidden transform transition-all">
+            <!-- Modal Fejléc -->
+            <div class="python-gradient p-6 text-center text-white relative">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-yellow-400 text-blue-950 text-3xl mb-3 shadow-lg">
+                    🐍
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Admin vagy? Jelentkezz be!</h2>
+                <p class="text-blue-100 text-sm mt-1">Python Kalandok • Vasárnap 15:00 (Zoom)</p>
+            </div>
+
+            <!-- Modal Tartalom -->
+            <div class="p-6 sm:p-7 space-y-5">
+                <!-- Admin Bejelentkező Űrlap -->
+                <form id="admin-login-form" class="space-y-4">
+                    <div>
+                        <label for="admin-username" class="block text-sm font-bold text-slate-700 mb-1">Admin név</label>
+                        <input type="text" id="admin-username" placeholder="Írd be a neved..." autocomplete="off"
+                            class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 outline-none transition text-slate-800 font-medium">
+                    </div>
+
+                    <div>
+                        <label for="admin-password" class="block text-sm font-bold text-slate-700 mb-1">Jelszó</label>
+                        <div class="relative">
+                            <input type="password" id="admin-password" placeholder="•••••••••••"
+                                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 outline-none transition text-slate-800 font-medium pr-12">
+                            <button type="button" id="toggle-password-btn" aria-label="Jelszó mutatása"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 p-1.5 rounded-lg">
+                                👁️
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hibaüzenet doboz -->
+                    <div id="login-error-box" class="hidden bg-red-50 border-2 border-red-200 text-red-700 px-4 py-3 rounded-2xl text-sm font-semibold flex items-center gap-2">
+                        <span>⚠️</span>
+                        <span id="login-error-text">Hibás admin név vagy jelszó!</span>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-kid font-bold text-lg shadow-lg shadow-blue-600/30 transition cursor-pointer flex items-center justify-center gap-2">
+                        <span>🔐</span> Bejelentkezés Adminként
+                    </button>
+                </form>
+
+                <!-- Elválasztó -->
+                <div class="relative flex py-1 items-center">
+                    <div class="flex-grow border-t-2 border-slate-100"></div>
+                    <span class="flex-shrink mx-3 text-xs font-bold uppercase tracking-wider text-slate-400">vagy</span>
+                    <div class="flex-grow border-t-2 border-slate-100"></div>
+                </div>
+
+                <!-- Diák / Látogató Gomb -->
+                <button type="button" id="enter-student-btn"
+                    class="w-full py-3.5 px-5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 active:scale-[0.99] text-blue-950 font-kid font-bold text-lg yellow-glow transition cursor-pointer flex items-center justify-center gap-2">
+                    <span>🚀</span> Diák vagyok / Tovább az oldalra
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST / ÉRTESÍTÉS ÜZENETDOBOZ (alert() helyett)                       -->
+    <!-- ===================================================================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- FEJLÉC / NAVIGÁCIÓ                                                    -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b-2 border-blue-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logó -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-10 h-10 rounded-2xl python-gradient flex items-center justify-center text-xl shadow-md group-hover:rotate-6 transition">
+                    🐍
+                </div>
+                <div>
+                    <span class="font-kid font-bold text-xl text-blue-900 block leading-none">Python<span class="text-yellow-500">Kalandok</span></span>
+                    <span class="text-[11px] font-bold text-blue-600 uppercase tracking-wider">9–11 éveseknek</span>
+                </div>
+            </a>
+
+            <!-- Navigációs linkek (asztali nézet) -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-600">
+                <a href="#felhivas" class="hover:text-blue-600 transition">Az órákról</a>
+                <a href="#tematika" class="hover:text-blue-600 transition">Mit tanulunk?</a>
+                <a href="#kiprobahasd" class="hover:text-blue-600 transition">Próbáld ki!</a>
+                <a href="#jelentkezes" class="hover:text-blue-600 transition">Jelentkezés & Zoom</a>
+            </nav>
+
+            <!-- Admin státusz és váltógomb -->
+            <div class="flex items-center gap-2">
+                <span id="admin-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Admin: Botond
+                </span>
+                <button type="button" id="header-auth-btn"
+                    class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition cursor-pointer">
+                    🔑 Admin belépés
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 3. ADMIN VEZÉRLŐPULT (Csak Botond bejelentkezése után látható!)        -->
+    <!-- ===================================================================== -->
+    <section id="admin-dashboard" class="hidden bg-slate-900 text-white border-b-4 border-yellow-400">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+            <!-- Admin üdvözlő sáv -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-700">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-yellow-400 text-slate-900 flex items-center justify-center text-2xl font-bold shadow-lg">
+                        👑
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-yellow-400">Szia Botond! (Admin mód)</h2>
+                        <p class="text-slate-300 text-sm">Itt tudod frissíteni a vasárnapi Zoom linket, az óra témáját és megnézni a jelentkezőket.</p>
+                    </div>
+                </div>
+                <button type="button" id="admin-logout-panel-btn"
+                    class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 text-sm font-bold transition cursor-pointer">
+                    Kilépés az Admin módból
+                </button>
+            </div>
+
+            <!-- Admin szerkesztő kártyák -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                <!-- Bal oszlop: Zoom link + Vasárnapi téma szerkesztése -->
+                <div class="bg-slate-800/90 rounded-3xl p-6 border border-slate-700 space-y-5">
+                    <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                        <span>⚙️</span> Vasárnapi Zoom óra beállításai
+                    </h3>
+
+                    <!-- Zoom Link -->
+                    <div>
+                        <label for="admin-zoom-input" class="block text-sm font-semibold text-blue-300 mb-1.5">
+                            Aktuális Zoom meghívó link (vasárnap 15:00):
+                        </label>
+                        <input type="url" id="admin-zoom-input" placeholder="https://us05web.zoom.us/j/1234567890"
+                            class="w-full px-4 py-3 rounded-2xl bg-slate-900 border border-slate-600 focus:border-yellow-400 text-white outline-none text-sm">
+                        <p class="text-xs text-slate-400 mt-1">Ha üresen hagyod, a diákok azt látják, hogy vasárnap 15:00 előtt kerül ki a Zoom link.</p>
+                    </div>
+
+                    <!-- Következő vasárnapi óra témája -->
+                    <div>
+                        <label for="admin-topic-input" class="block text-sm font-semibold text-yellow-300 mb-1.5">
+                            Következő vasárnapi óra témája / üzenet a diákoknak:
+                        </label>
+                        <textarea id="admin-topic-input" rows="2" placeholder="Pl.: Ezen a vasárnapon teknőcös rajzolást és saját kvízjátékot készítünk!"
+                            class="w-full px-4 py-3 rounded-2xl bg-slate-900 border border-slate-600 focus:border-yellow-400 text-white outline-none text-sm"></textarea>
+                    </div>
+
+                    <button type="button" id="save-admin-settings-btn"
+                        class="w-full py-3.5 px-5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-kid font-bold text-base shadow-lg transition cursor-pointer flex items-center justify-center gap-2">
+                        <span>💾</span> Beállítások mentése és közzététele
+                    </button>
+                </div>
+
+                <!-- Jobb oszlop: Jelentkezett diákok listája -->
+                <div class="bg-slate-800/90 rounded-3xl p-6 border border-slate-700 flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                            <span>📋</span> Jelentkezett diákok
+                        </h3>
+                        <span id="student-count-badge" class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold border border-blue-500/30">
+                            0 fő
+                        </span>
+                    </div>
+
+                    <div id="registrations-list" class="space-y-3 max-h-72 overflow-y-auto pr-1 flex-grow">
+                        <!-- Dinamikusan töltődik JS-ből -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. FŐOLDAL TARTALMA                                                   -->
+    <!-- ===================================================================== -->
+    <main class="flex-grow">
+        <!-- HERO SZEKCIÓ -->
+        <section class="python-gradient text-white relative overflow-hidden">
+            <!-- Dekoratív háttérelemek -->
+            <div class="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-yellow-400/15 blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-blue-400/20 blur-2xl pointer-events-none"></div>
+
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-yellow-300 font-bold text-sm">
+                        <span>🎮</span> Kifejezetten 9–11 éves gyerekeknek!
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight">
+                        Tanulj meg <span class="text-yellow-300 underline decoration-wavy decoration-yellow-400/70">Pythonban</span> programozni játékosan!
+                    </h1>
+
+                    <p class="text-lg sm:text-xl text-blue-100 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Készíts saját mini-játékokat, rajzolj kóddal és fedezd fel a programozás világát unalmas tankönyvek nélkül – élő Zoom órákon egy veled egykorú srác segítségével!
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#jelentkezes"
+                            class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-blue-950 font-kid font-bold text-lg yellow-glow transition text-center">
+                            🚀 Jelentkezem az órára!
+                        </a>
+                        <a href="#kiprobahasd"
+                            class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white/15 hover:bg-white/25 text-white border-2 border-white/30 font-kid font-bold text-lg transition text-center">
+                            💻 Próbáld ki most!
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Jobb oldali illusztráció kártya -->
+                <div class="lg:col-span-5">
+                    <div class="bg-slate-900 rounded-3xl p-5 sm:p-6 border-4 border-yellow-400 shadow-2xl animate-float">
+                        <div class="flex items-center gap-2 pb-3 mb-3 border-b border-slate-700">
+                            <span class="w-3.5 h-3.5 rounded-full bg-red-400"></span>
+                            <span class="w-3.5 h-3.5 rounded-full bg-yellow-400"></span>
+                            <span class="w-3.5 h-3.5 rounded-full bg-emerald-400"></span>
+                            <span class="text-xs font-code text-slate-400 ml-2">vasarnap_15_00.py</span>
+                        </div>
+                        <pre class="font-code text-sm sm:text-base text-slate-100 overflow-x-auto leading-relaxed"><code><span class="text-blue-400">tanar</span> = <span class="text-yellow-300">"Botond (11 éves)"</span>
+<span class="text-blue-400">nyelv</span> = <span class="text-yellow-300">"Python 🐍"</span>
+<span class="text-blue-400">idopont</span> = <span class="text-yellow-300">"Vasárnap 15:00"</span>
+<span class="text-blue-400">helyszin</span> = <span class="text-yellow-300">"Zoom 💻"</span>
+
+<span class="text-emerald-400">print</span>(<span class="text-yellow-300">"Gyere és kódolj velünk!"</span>)</code></pre>
+                        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-emerald-400 font-code">
+                            <span>▶ Kimenet: Gyere és kódolj velünk!</span>
+                            <span>✨ Kész!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- KIEMELT FELHÍVÁS DOBOZ -->
+        <section id="felhivas" class="max-w-6xl mx-auto px-4 sm:px-6 -mt-8 relative z-20">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 lg:p-10 shadow-xl border-4 border-yellow-400">
+                <div class="flex flex-col lg:flex-row gap-8 items-start lg:items-center">
+                    <!-- Bal oldali ikon / jelvény -->
+                    <div class="flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-yellow-100 border-2 border-yellow-300 flex items-center justify-center text-5xl shadow-inner">
+                        👦💻
+                    </div>
+
+                    <!-- Középső fő üzenet -->
+                    <div class="flex-grow space-y-3">
+                        <div class="inline-block px-3.5 py-1 rounded-full bg-blue-100 text-blue-800 font-bold text-xs uppercase tracking-wider">
+                            📢 Fontos felhívás • Neked szól, ha 9–11 éves vagy!
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">
+                            Az órákat egy <span class="text-blue-600">11 éves fiú (Botond)</span> tartja Zoomon!
+                        </h2>
+                        <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                            Nincs felnőttes unalmas magyarázat! Mivel én is 11 éves vagyok, pontosan tudom, mi az, ami izgalmas és könnyen érthető. Minden <strong>vasárnap 15:00-kor</strong> találkozunk <strong>Zoomon</strong>, és együtt tanuljuk a <strong>Python</strong> programozást játékos feladatokon keresztül, lépésről lépésre!
+                        </p>
+
+                        <!-- Admin által szerkeszthető aktuális vasárnapi üzenet -->
+                        <div class="mt-4 p-4 rounded-2xl bg-blue-50 border-2 border-blue-200 flex items-start gap-3">
+                            <span class="text-2xl">📌</span>
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-blue-700 block">Következő vasárnapi Zoom óra témája:</span>
+                                <p id="display-sunday-topic" class="font-bold text-slate-800 text-base mt-0.5">
+                                    Ismerkedés a Pythonnal: írjuk meg az első saját beszélgetős programunkat!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 gyors infó kártya a felhívás alatt -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pt-6 border-t-2 border-slate-100">
+                    <div class="p-4 rounded-2xl bg-yellow-50 border border-yellow-200 flex items-center gap-3.5">
+                        <span class="text-3xl">🐍</span>
+                        <div>
+                            <span class="text-xs font-bold text-yellow-800 uppercase">Mit tanulunk?</span>
+                            <p class="font-kid font-bold text-lg text-slate-900">Python alapok</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 flex items-center gap-3.5">
+                        <span class="text-3xl">🗓️</span>
+                        <div>
+                            <span class="text-xs font-bold text-blue-800 uppercase">Mikor van az óra?</span>
+                            <p class="font-kid font-bold text-lg text-slate-900">Vasárnap 15:00</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 flex items-center gap-3.5">
+                        <span class="text-3xl">🎥</span>
+                        <div>
+                            <span class="text-xs font-bold text-sky-800 uppercase">Hol találkozunk?</span>
+                            <p class="font-kid font-bold text-lg text-slate-900">Zoom-on</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 flex items-center gap-3.5">
+                        <span class="text-3xl">🎂</span>
+                        <div>
+                            <span class="text-xs font-bold text-purple-800 uppercase">Kiknek szól?</span>
+                            <p class="font-kid font-bold text-lg text-slate-900">9–11 éveseknek</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MIT FOGUNK TANULNI? (TEMATIKA KÁRTYÁK) -->
+        <section id="tematika" class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="px-4 py-1.5 rounded-full bg-yellow-200 text-yellow-900 font-bold text-xs uppercase tracking-wider">
+                    Játékos tananyag
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mt-3">Mit fogunk tanulni az órákon?</h2>
+                <p class="text-slate-600 mt-2 text-base sm:text-lg">Minden vasárnap új trükköket leshetsz el a Zoom órákon, amikkel saját programokat építhetsz.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 1. kártya -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-blue-100 card-bounce flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-3xl mb-4">
+                        💬
+                    </div>
+                    <span class="text-xs font-bold text-blue-600 uppercase mb-1">1. Lépés</span>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Első lépések Pythonban</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed flex-grow">
+                        Megtanuljuk, hogyan írassunk ki szövegeket, hogyan használjunk változókat és készítsünk vicces üzeneteket!
+                    </p>
+                </div>
+
+                <!-- 2. kártya -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-yellow-200 card-bounce flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-yellow-100 text-yellow-700 flex items-center justify-center text-3xl mb-4">
+                        🤔
+                    </div>
+                    <span class="text-xs font-bold text-yellow-700 uppercase mb-1">2. Lépés</span>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Kérdések és döntések</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed flex-grow">
+                        Az <code class="bg-slate-100 px-1.5 py-0.5 rounded font-code text-xs">if-else</code> segítségével okos programokat írunk, és elkészítjük az első saját kvízjátékunkat!
+                    </p>
+                </div>
+
+                <!-- 3. kártya -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-emerald-100 card-bounce flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl mb-4">
+                        🐢
+                    </div>
+                    <span class="text-xs font-bold text-emerald-700 uppercase mb-1">3. Lépés</span>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Ciklusok és rajzolás</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed flex-grow">
+                        A Python teknőcével (Turtle grafika) színes csillagokat, spirálokat és menő alakzatokat rajzolunk kóddal.
+                    </p>
+                </div>
+
+                <!-- 4. kártya -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-purple-100 card-bounce flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-3xl mb-4">
+                        🕹️
+                    </div>
+                    <span class="text-xs font-bold text-purple-700 uppercase mb-1">4. Lépés</span>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Saját mini-játék</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed flex-grow">
+                        Mindent összerakunk, amit tanultunk, és megírjuk a saját számkitalálós vagy kalandjátékunkat!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- INTERAKTÍV MINI PYTHON KIPRÓBÁLÓ -->
+        <section id="kiprobahasd" class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+            <div class="bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-blue-500 text-white">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-yellow-400 text-slate-950 font-bold text-xs uppercase">
+                            Interaktív Játszótér
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mt-2">Próbáld ki a Pythont most!</h2>
+                        <p class="text-slate-300 text-sm mt-1">Írd át a szöveget az idézőjelek között, vagy válassz egy mintát, és nyomd meg a Futtatás gombot!</p>
+                    </div>
+                </div>
+
+                <!-- Gyors minta gombok -->
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <button type="button" data-preset="hello"
+                        class="preset-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-yellow-300 transition cursor-pointer">
+                        👋 Köszönés
+                    </button>
+                    <button type="button" data-preset="math"
+                        class="preset-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-blue-300 transition cursor-pointer">
+                        🧮 Számológép
+                    </button>
+                    <button type="button" data-preset="rocket"
+                        class="preset-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-emerald-300 transition cursor-pointer">
+                        🚀 Rakéta visszaszámlálás
+                    </button>
+                </div>
+
+                <!-- Kódszerkesztő -->
+                <div class="bg-slate-950 rounded-2xl p-4 border border-slate-700">
+                    <div class="flex items-center justify-between text-xs text-slate-400 font-code mb-2">
+                        <span>main.py</span>
+                        <span>Python 3</span>
+                    </div>
+                    <textarea id="python-code-input" rows="4" spellcheck="false"
+                        class="w-full bg-transparent text-yellow-300 font-code text-sm sm:text-base outline-none resize-none leading-relaxed">print("Szia! 11 éves vagyok és Pythonozok!")
+print("Találkozunk vasárnap 15:00-kor Zoomon!")</textarea>
+                </div>
+
+                <!-- Futtatás gomb -->
+                <div class="mt-4 flex items-center justify-between gap-4">
+                    <button type="button" id="run-python-btn"
+                        class="px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-kid font-bold text-lg shadow-lg shadow-emerald-500/25 transition cursor-pointer flex items-center gap-2">
+                        <span>▶</span> Futtatás
+                    </button>
+                    <button type="button" id="clear-console-btn"
+                        class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition cursor-pointer">
+                        Kimenet törlése
+                    </button>
+                </div>
+
+                <!-- Konzol kimenet -->
+                <div class="mt-5 bg-black/60 rounded-2xl p-4 border border-slate-700">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">Képernyő eredménye:</span>
+                    <div id="python-console-output" class="font-code text-sm sm:text-base text-emerald-400 min-h-[3.5rem] whitespace-pre-line">Kattints a "Futtatás" gombra az eredményhez! 🐍</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- JELENTKEZÉS ÉS ZOOM CSATLAKOZÁS SZEKCIÓ -->
+        <section id="jelentkezes" class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+
+                <!-- Bal oldal: Zoom csatlakozási kártya -->
+                <div class="lg:col-span-5 flex">
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-blue-500 flex flex-col justify-between w-full">
+                        <div class="space-y-4">
+                            <div class="w-16 h-16 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-4xl">
+                                🎥
+                            </div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-800 font-bold text-xs uppercase">
+                                Élő Zoom óra
+                            </span>
+                            <h3 class="text-2xl sm:text-3xl font-bold text-slate-900">
+                                Csatlakozás a vasárnapi Zoom órához
+                            </h3>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                                Az órák minden <strong>vasárnap 15:00-kor</strong> kezdődnek <strong>Zoomon</strong>. Kattints az alábbi gombra a Zoom szobába való belépéshez!
+                            </p>
+
+                            <!-- Link státusz doboz -->
+                            <div id="zoom-status-box" class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 text-sm">
+                                <!-- Dinamikusan frissül JS-ből -->
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4">
+                            <a id="join-zoom-link" href="#jelentkezes" target="_blank" rel="noopener noreferrer"
+                                class="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-kid font-bold text-lg shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2 text-center">
+                                <span>🚀</span> Belépés a Zoom órára
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jobb oldal: Jelentkezési űrlap -->
+                <div class="lg:col-span-7 flex">
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-yellow-400 w-full">
+                        <div class="mb-6">
+                            <span class="inline-block px-3 py-1 rounded-full bg-yellow-100 text-yellow-800 font-bold text-xs uppercase">
+                                Ingyenes részvétel
+                            </span>
+                            <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">
+                                Jelentkezz a következő vasárnapi Zoom órára!
+                            </h3>
+                            <p class="text-slate-600 text-sm sm:text-base mt-1">
+                                Add meg a neved és életkorod, hogy Botond lássa, ki jön a vasárnapi csapatba!
+                            </p>
+                        </div>
+
+                        <form id="student-signup-form" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1">Diák neve *</label>
+                                    <input type="text" id="student-name" required placeholder="Pl. Bence vagy Anna"
+                                        class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-blue-500 outline-none transition">
+                                </div>
+                                <div>
+                                    <label for="student-age" class="block text-sm font-bold text-slate-700 mb-1">Életkor (9–11 év) *</label>
+                                    <select id="student-age" required
+                                        class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-blue-500 outline-none transition bg-white font-medium">
+                                        <option value="9 éves">9 éves</option>
+                                        <option value="10 éves" selected>10 éves</option>
+                                        <option value="11 éves">11 éves</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="parent-contact" class="block text-sm font-bold text-slate-700 mb-1">Szülő e-mail címe vagy elérhetősége *</label>
+                                <input type="email" id="parent-contact" required placeholder="szulo@pelda.hu"
+                                    class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-blue-500 outline-none transition">
+                            </div>
+
+                            <div>
+                                <label for="student-message" class="block text-sm font-bold text-slate-700 mb-1">Üzenet Botondnak (opcionális)</label>
+                                <input type="text" id="student-message" placeholder="Pl. Nagyon szeretnék játékot programozni!"
+                                    class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-blue-500 outline-none transition">
+                            </div>
+
+                            <button type="submit"
+                                class="w-full py-4 px-6 rounded-2xl bg-yellow-400 hover:bg-yellow-300 active:scale-[0.99] text-blue-950 font-kid font-bold text-lg yellow-glow transition cursor-pointer flex items-center justify-center gap-2">
+                                <span>🎉</span> Jelentkezés elküldése
+                            </button>
+                        </form>
+
+                        <!-- Sikeres jelentkezés visszajelző doboz -->
+                        <div id="signup-success-box" class="hidden mt-5 p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900">
+                            <div class="flex items-start gap-3">
+                                <span class="text-2xl">🥳</span>
+                                <div>
+                                    <h4 class="font-bold text-lg">Szuper! Sikeresen jelentkeztél!</h4>
+                                    <p class="text-sm mt-1">Botond megkapta a jelentkezésedet. Találkozunk <strong>vasárnap 15:00-kor</strong> a Zoomon!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- LÁBLÉC                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">🐍</span>
+                <span class="font-kid font-bold text-white text-base">Python Kalandok</span>
+                <span>• 9–11 éveseknek</span>
+            </div>
+            <p class="text-center sm:text-right">
+                Az órákat tartja: <strong class="text-yellow-400">Botond (11 éves)</strong> • Minden vasárnap 15:00-kor Zoomon
+            </p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIKA                                                     -->
+    <!-- ===================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- KONSTANSOK ÉS HITELESÍTÉSI ADATOK ---
+            const ADMIN_CREDENTIALS = {
+                username: 'Botond',
+                password: '*B0t0nd2015'
+            };
+
+            const STORAGE_KEYS = {
+                IS_ADMIN: 'python_suli_is_admin',
+                ZOOM_LINK: 'python_suli_zoom_link',
+                SUNDAY_TOPIC: 'python_suli_sunday_topic',
+                REGISTRATIONS: 'python_suli_registrations'
+            };
+
+            const DEFAULT_TOPIC = 'Ismerkedés a Pythonnal: írjuk meg az első saját beszélgetős programunkat!';
+
+            // --- DOM ELEMEK ---
+            const welcomeModal = document.getElementById('welcome-modal');
+            const adminLoginForm = document.getElementById('admin-login-form');
+            const adminUsernameInput = document.getElementById('admin-username');
+            const adminPasswordInput = document.getElementById('admin-password');
+            const togglePasswordBtn = document.getElementById('toggle-password-btn');
+            const loginErrorBox = document.getElementById('login-error-box');
+            const loginErrorText = document.getElementById('login-error-text');
+            const enterStudentBtn = document.getElementById('enter-student-btn');
+
+            const headerAuthBtn = document.getElementById('header-auth-btn');
+            const adminBadge = document.getElementById('admin-badge');
+            const adminDashboard = document.getElementById('admin-dashboard');
+            const adminLogoutPanelBtn = document.getElementById('admin-logout-panel-btn');
+
+            const adminZoomInput = document.getElementById('admin-zoom-input');
+            const adminTopicInput = document.getElementById('admin-topic-input');
+            const saveAdminSettingsBtn = document.getElementById('save-admin-settings-btn');
+            const registrationsList = document.getElementById('registrations-list');
+            const studentCountBadge = document.getElementById('student-count-badge');
+
+            const displaySundayTopic = document.getElementById('display-sunday-topic');
+            const zoomStatusBox = document.getElementById('zoom-status-box');
+            const joinZoomLink = document.getElementById('join-zoom-link');
+
+            const studentSignupForm = document.getElementById('student-signup-form');
+            const signupSuccessBox = document.getElementById('signup-success-box');
+
+            // --- SEGÉDFÜGGVÉNY: ÉRTESÍTÉS (TOAST) ---
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const bgClass = type === 'error'
+                    ? 'bg-red-600 text-white border-red-400'
+                    : 'bg-slate-900 text-white border-yellow-400';
+
+                toast.className = `pointer-events-auto px-5 py-3.5 rounded-2xl shadow-xl border-2 ${bgClass} font-semibold text-sm flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0`;
+                toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✅'}</span><span>${message}</span>`;
+                container.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-2', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('translate-y-2', 'opacity-0');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3500);
+            }
+
+            // --- ÁLLAPOT BETÖLTÉSE LOCALSTORAGE-BÓL ---
+            function getSavedSettings() {
+                return {
+                    isAdmin: localStorage.getItem(STORAGE_KEYS.IS_ADMIN) === 'true',
+                    zoomLink: localStorage.getItem(STORAGE_KEYS.ZOOM_LINK) || '',
+                    sundayTopic: localStorage.getItem(STORAGE_KEYS.SUNDAY_TOPIC) || DEFAULT_TOPIC,
+                    registrations: JSON.parse(localStorage.getItem(STORAGE_KEYS.REGISTRATIONS) || '[]')
+                };
+            }
+
+            // --- FELÜLET FRISSÍTÉSE ---
+            function renderPublicContent() {
+                const { zoomLink, sundayTopic } = getSavedSettings();
+
+                // Vasárnapi téma frissítése
+                displaySundayTopic.textContent = sundayTopic;
+                adminTopicInput.value = sundayTopic;
+                adminZoomInput.value = zoomLink;
+
+                // Zoom link megjelenítése
+                if (zoomLink && zoomLink.trim() !== '') {
+                    zoomStatusBox.innerHTML = `
+                        <div class="flex items-center gap-2 text-emerald-700 font-bold">
+                            <span>🟢</span>
+                            <span>A vasárnapi Zoom meghívó link elérhető!</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1 break-all font-code">${escapeHTML(zoomLink)}</p>
+                    `;
+                    joinZoomLink.href = zoomLink;
+                    joinZoomLink.classList.remove('opacity-75', 'bg-slate-400', 'hover:bg-slate-500');
+                    joinZoomLink.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                    joinZoomLink.onclick = null;
+                } else {
+                    zoomStatusBox.innerHTML = `
+                        <div class="flex items-center gap-2 text-amber-700 font-bold">
+                            <span>⏳</span>
+                            <span>A Zoom linket Botond teszi közzé vasárnap 15:00 előtt.</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Addig is jelentkezz a jobb oldali űrlapon!</p>
+                    `;
+                    joinZoomLink.href = '#jelentkezes';
+                    joinZoomLink.onclick = (e) => {
+                        e.preventDefault();
+                        showToast('A Zoom linket Botond vasárnap 15:00 előtt teszi közzé!', 'error');
+                    };
+                }
+            }
+
+            function renderRegistrations() {
+                const { registrations } = getSavedSettings();
+                studentCountBadge.textContent = `${registrations.length} fő`;
+
+                if (registrations.length === 0) {
+                    registrationsList.innerHTML = `
+                        <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-700 text-center text-slate-400 text-sm">
+                            Még nincs jelentkező. Ha valaki kitölti az űrlapot, itt fog megjelenni!
+                        </div>
+                    `;
+                    return;
+                }
+
+                registrationsList.innerHTML = '';
+                registrations.forEach((student, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'p-4 rounded-2xl bg-slate-900 border border-slate-700 flex items-start justify-between gap-3';
+                    item.innerHTML = `
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-yellow-400 text-base">${escapeHTML(student.name)}</span>
+                                <span class="px-2 py-0.5 rounded-lg bg-blue-500/20 text-blue-300 text-xs font-bold">${escapeHTML(student.age)}</span>
+                            </div>
+                            <p class="text-xs text-slate-300">📧 ${escapeHTML(student.contact)}</p>
+                            ${student.message ? `<p class="text-xs text-slate-400 italic">"${escapeHTML(student.message)}"</p>` : ''}
+                            <p class="text-[11px] text-slate-500">Jelentkezett: ${escapeHTML(student.date)}</p>
+                        </div>
+                        <button type="button" data-index="${index}" aria-label="Jelentkező törlése"
+                            class="delete-student-btn px-2.5 py-1.5 rounded-xl bg-red-500/20 hover:bg-red-500/40 text-red-300 text-xs font-bold transition cursor-pointer">
+                            🗑️ Törlés
+                        </button>
+                    `;
+                    registrationsList.appendChild(item);
+                });
+
+                // Törlés gombok eseménykezelése
+                document.querySelectorAll('.delete-student-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const idx = parseInt(e.currentTarget.getAttribute('data-index'), 10);
+                        const current = getSavedSettings().registrations;
+                        current.splice(idx, 1);
+                        localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify(current));
+                        renderRegistrations();
+                        showToast('Jelentkező törölve a listából.');
+                    });
+                });
+            }
+
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // --- ADMIN MÓD KEZELÉSE ---
+            function updateAuthUI() {
+                const { isAdmin } = getSavedSettings();
+
+                if (isAdmin) {
+                    adminDashboard.classList.remove('hidden');
+                    adminBadge.classList.remove('hidden');
+                    adminBadge.classList.add('inline-flex');
+                    headerAuthBtn.textContent = '🚪 Admin kijelentkezés';
+                    headerAuthBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition cursor-pointer';
+                    renderRegistrations();
+                } else {
+                    adminDashboard.classList.add('hidden');
+                    adminBadge.classList.add('hidden');
+                    adminBadge.classList.remove('inline-flex');
+                    headerAuthBtn.textContent = '🔑 Admin belépés';
+                    headerAuthBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition cursor-pointer';
+                }
+            }
+
+            function closeWelcomeModal() {
+                welcomeModal.classList.add('opacity-0');
+                setTimeout(() => {
+                    welcomeModal.classList.add('hidden');
+                }, 250);
+            }
+
+            function openWelcomeModal() {
+                loginErrorBox.classList.add('hidden');
+                adminUsernameInput.value = '';
+                adminPasswordInput.value = '';
+                welcomeModal.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    welcomeModal.classList.remove('opacity-0');
+                });
+            }
+
+            function logoutAdmin() {
+                localStorage.setItem(STORAGE_KEYS.IS_ADMIN, 'false');
+                updateAuthUI();
+                showToast('Kijelentkeztél az Admin módból.');
+            }
+
+            // --- ESEMÉNYKEZELŐK: BELÉPÉS / MODAL ---
+            togglePasswordBtn.addEventListener('click', () => {
+                const isPwd = adminPasswordInput.type === 'password';
+                adminPasswordInput.type = isPwd ? 'text' : 'password';
+                togglePasswordBtn.textContent = isPwd ? '🙈' : '👁️';
+            });
+
+            adminLoginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const enteredName = adminUsernameInput.value.trim();
+                const enteredPass = adminPasswordInput.value;
+
+                if (enteredName === ADMIN_CREDENTIALS.username && enteredPass === ADMIN_CREDENTIALS.password) {
+                    localStorage.setItem(STORAGE_KEYS.IS_ADMIN, 'true');
+                    loginErrorBox.classList.add('hidden');
+                    closeWelcomeModal();
+                    updateAuthUI();
+                    renderPublicContent();
+                    showToast('Szia Botond! Sikeresen beléptél Adminként! 👑');
+                } else {
+                    loginErrorText.textContent = 'Hibás admin név vagy jelszó! Csak Botond léphet be adminként.';
+                    loginErrorBox.classList.remove('hidden');
+                }
+            });
+
+            enterStudentBtn.addEventListener('click', () => {
+                closeWelcomeModal();
+            });
+
+            headerAuthBtn.addEventListener('click', () => {
+                const { isAdmin } = getSavedSettings();
+                if (isAdmin) {
+                    logoutAdmin();
+                } else {
+                    openWelcomeModal();
+                }
+            });
+
+            adminLogoutPanelBtn.addEventListener('click', logoutAdmin);
+
+            // --- ESEMÉNYKEZELŐ: ADMIN BEÁLLÍTÁSOK MENTÉSE ---
+            saveAdminSettingsBtn.addEventListener('click', () => {
+                const newZoom = adminZoomInput.value.trim();
+                const newTopic = adminTopicInput.value.trim() || DEFAULT_TOPIC;
+
+                localStorage.setItem(STORAGE_KEYS.ZOOM_LINK, newZoom);
+                localStorage.setItem(STORAGE_KEYS.SUNDAY_TOPIC, newTopic);
+
+                renderPublicContent();
+                showToast('Zoom link és beállítások elmentve!');
+            });
+
+            // --- ESEMÉNYKEZELŐ: DIÁK JELENTKEZÉSI ŰRLAP ---
+            studentSignupForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('student-name').value.trim();
+                const age = document.getElementById('student-age').value;
+                const contact = document.getElementById('parent-contact').value.trim();
+                const message = document.getElementById('student-message').value.trim();
+
+                if (!name || !contact) return;
+
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('hu-HU') + ' ' + now.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' });
+
+                const registrations = getSavedSettings().registrations;
+                registrations.unshift({
+                    name,
+                    age,
+                    contact,
+                    message,
+                    date: dateStr
+                });
+
+                localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify(registrations));
+
+                studentSignupForm.reset();
+                signupSuccessBox.classList.remove('hidden');
+                showToast(`Köszi ${name}! Jelentkezésed rögzítve a Zoom órára!`);
+
+                if (getSavedSettings().isAdmin) {
+                    renderRegistrations();
+                }
+            });
+
+            // --- ESEMÉNYKEZELŐ: MINI PYTHON SZIMULÁTOR ---
+            const codeInput = document.getElementById('python-code-input');
+            const consoleOutput = document.getElementById('python-console-output');
+            const runPythonBtn = document.getElementById('run-python-btn');
+            const clearConsoleBtn = document.getElementById('clear-console-btn');
+
+            const presets = {
+                hello: 'print("Szia! 11 éves vagyok és Pythonozok!")\nprint("Találkozunk vasárnap 15:00-kor Zoomon!")',
+                math: 'print("Mennyi 12 * 8?")\nprint(12 * 8)\nprint("Ennyire gyors a Python!")',
+                rocket: 'print("3...")\nprint("2...")\nprint("1...")\nprint("🚀 KILÖVÉS! Irány a programozás!")'
+            };
+
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-preset');
+                    if (presets[key]) {
+                        codeInput.value = presets[key];
+                    }
+                });
+            });
+
+            runPythonBtn.addEventListener('click', () => {
+                const lines = codeInput.value.split('\n');
+                const outputs = [];
+
+                lines.forEach((rawLine, index) => {
+                    const line = rawLine.trim();
+                    if (!line || line.startsWith('#')) return;
+
+                    // Egyszerű print(...) értelmező gyerekeknek
+                    const printMatch = line.match(/^print\s*\((.*)\)$/);
+                    if (printMatch) {
+                        const inner = printMatch[1].trim();
+                        if ((inner.startsWith('"') && inner.endsWith('"')) || (inner.startsWith("'") && inner.endsWith("'"))) {
+                            outputs.push(inner.slice(1, -1));
+                        } else if (/^[0-9+\-*/().\s]+$/.test(inner)) {
+                            try {
+                                const result = Function('"use strict";return (' + inner + ')')();
+                                outputs.push(String(result));
+                            } catch {
+                                outputs.push(`Hiba a számolásban (${index + 1}. sor)`);
+                            }
+                        } else {
+                            outputs.push(inner);
+                        }
+                    } else {
+                        outputs.push(`💡 Tipp (${index + 1}. sor): Használd a print("szöveg") parancsot!`);
+                    }
+                });
+
+                consoleOutput.textContent = outputs.length > 0
+                    ? outputs.join('\n')
+                    : '(Üres kimenet – írj be egy print("Szia!") parancsot!)';
+            });
+
+            clearConsoleBtn.addEventListener('click', () => {
+                consoleOutput.textContent = 'Kattints a "Futtatás" gombra az eredményhez! 🐍';
+            });
+
+            // --- INDULÁSKORI INICIALIZÁLÁS ---
+            renderPublicContent();
+            updateAuthUI();
+
+            if (getSavedSettings().isAdmin) {
+                welcomeModal.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
